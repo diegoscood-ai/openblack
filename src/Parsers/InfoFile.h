@@ -20,7 +20,7 @@ namespace openblack
 class InfoFile
 {
 public:
-	std::unique_ptr<const InfoConstants> LoadFromFile(const std::filesystem::path& path) noexcept;
+	std::unique_ptr<InfoConstants> LoadFromFile(const std::filesystem::path& path) noexcept;
 };
 
 } // namespace openblack

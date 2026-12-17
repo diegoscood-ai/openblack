@@ -1,0 +1,2 @@
+# the patches keep the bytes of vcpkg's own lua port, whose line endings they patch
+*.patch -text

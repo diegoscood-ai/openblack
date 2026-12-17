@@ -1,0 +1,16 @@
+# The grass mod's texts in English
+name = Grass
+description = Grass over every land where its ground's words say it grows: the meadows', the forests' and the
+  jungles' green grass, tall grass, the savanna's dry grass and the grass by fresh water. None in the desert.
+setting.grass = Grass
+setting.grass_amount = Grass
+setting.grass_amount.off = Off
+setting.grass_amount.sparse = Sparse
+setting.grass_amount.normal = Normal
+setting.grass_amount.lush = Lush
+setting.grass_kinds = Each grass
+setting.grass_kinds.enabled = Shown
+setting.grass_kinds.amount = Amount
+setting.grass_kinds.amount.few = Few
+setting.grass_kinds.amount.normal = Normal
+setting.grass_kinds.amount.many = Many

@@ -1,0 +1,28 @@
+# The critters mod's texts in English
+name = Critters
+description = Butterflies, bees, flies, moths, ants, grasshoppers, crabs and the fireflies' insects over the land,
+  each where its ground's words say it lives, moving by the base game's own fish and firefly steps. Drawing only.
+setting.swarms = Swarms
+setting.swarms_enabled = Swarms: shown
+setting.swarms_size = Swarms: size (% of their own)
+setting.swarms_distance = Swarms: draw distance (% of nature's)
+setting.swarms_density = Swarms: population (% of their own)
+setting.butterflies = Butterflies
+setting.butterflies_enabled = Butterflies: shown
+setting.butterflies_size = Butterflies: size (% of their own)
+setting.butterflies_distance = Butterflies: draw distance (% of nature's)
+setting.butterflies_density = Butterflies: population (% of their own)
+setting.ground = On the ground
+setting.ground_enabled = On the ground: shown
+setting.ground_size = On the ground: size (% of their own)
+setting.ground_distance = On the ground: draw distance (% of nature's)
+setting.ground_density = On the ground: population (% of their own)
+setting.crabs = Crabs
+setting.crabs_enabled = Crabs: shown
+setting.crabs_size = Crabs: size (% of their own)
+setting.crabs_distance = Crabs: draw distance (% of nature's)
+setting.crabs_density = Crabs: population (% of their own)
+setting.fireflies = The fireflies' insects
+setting.fireflies_enabled = The fireflies' insects: shown
+setting.fireflies_size = The fireflies' insects: size (% of their own)
+setting.fireflies_distance = The fireflies' insects: draw distance (% of nature's)

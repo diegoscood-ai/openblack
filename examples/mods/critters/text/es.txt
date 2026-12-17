@@ -1,0 +1,29 @@
+# Los textos del mod de bichos en español
+name = Bichos
+description = Mariposas, abejas, moscas, polillas, hormigas, saltamontes, cangrejos y los insectos de las luciérnagas
+  sobre la tierra, cada uno donde las palabras de su suelo dicen que vive, moviéndose con los propios pasos de los
+  peces y las luciérnagas del juego. Solo se dibujan.
+setting.swarms = Enjambres
+setting.swarms_enabled = Enjambres: visibles
+setting.swarms_size = Enjambres: tamaño (% del suyo)
+setting.swarms_distance = Enjambres: distancia de dibujo (% de la naturaleza)
+setting.swarms_density = Enjambres: población (% de la suya)
+setting.butterflies = Mariposas
+setting.butterflies_enabled = Mariposas: visibles
+setting.butterflies_size = Mariposas: tamaño (% del suyo)
+setting.butterflies_distance = Mariposas: distancia de dibujo (% de la naturaleza)
+setting.butterflies_density = Mariposas: población (% de la suya)
+setting.ground = En el suelo
+setting.ground_enabled = En el suelo: visibles
+setting.ground_size = En el suelo: tamaño (% del suyo)
+setting.ground_distance = En el suelo: distancia de dibujo (% de la naturaleza)
+setting.ground_density = En el suelo: población (% de la suya)
+setting.crabs = Cangrejos
+setting.crabs_enabled = Cangrejos: visibles
+setting.crabs_size = Cangrejos: tamaño (% del suyo)
+setting.crabs_distance = Cangrejos: distancia de dibujo (% de la naturaleza)
+setting.crabs_density = Cangrejos: población (% de la suya)
+setting.fireflies = Los insectos de las luciérnagas
+setting.fireflies_enabled = Los insectos de las luciérnagas: visibles
+setting.fireflies_size = Los insectos de las luciérnagas: tamaño (% del suyo)
+setting.fireflies_distance = Los insectos de las luciérnagas: distancia de dibujo (% de la naturaleza)

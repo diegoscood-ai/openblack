@@ -9,25 +9,35 @@
 
 #include "InfoFile.h"
 
-#include <cstring>
-
 #include <PackFile.h>
 #include <spdlog/spdlog.h>
 
 #include "FileSystem/FileSystemInterface.h"
 #include "Locator.h"
+#include "Resources/BlobStream.h"
+#include "Resources/ResourcesInterface.h"
 
 namespace openblack
 {
 
-std::unique_ptr<const InfoConstants> InfoFile::LoadFromFile(const std::filesystem::path& path) noexcept
+std::unique_ptr<InfoConstants> InfoFile::LoadFromFile(const std::filesystem::path& path) noexcept
 {
 	SPDLOG_LOGGER_DEBUG(spdlog::get("game"), "Loading Info Pack from file: {}", path.generic_string());
 
 	auto infos = std::make_unique<InfoConstants>();
 	std::vector<uint8_t> data;
 	pack::PackFile pack;
-	const auto result = pack.ReadFile(*Locator::filesystem::value().GetData(path));
+	// its bytes from the byte cache, parsed in place
+	auto result = pack::PackResult::ErrCantOpen;
+	try
+	{
+		result = pack.ReadFile(*resources::BlobStream(
+		    resources::LoadBlob(Locator::resources::value().GetBlobs(), Locator::filesystem::value().FindPath(path))));
+	}
+	catch (const std::exception& e)
+	{
+		SPDLOG_LOGGER_ERROR(spdlog::get("game"), "Failed to read {}: {}", path.generic_string(), e.what());
+	}
 	if (result != pack::PackResult::Success)
 	{
 		SPDLOG_LOGGER_ERROR(spdlog::get("game"), "Failed to open {}: {}", path.generic_string(), pack::ResultToStr(result));
@@ -53,6 +63,8 @@ std::unique_ptr<const InfoConstants> InfoFile::LoadFromFile(const std::filesyste
 		                       data.size(), sizeof(v100::InfoConstants), sizeof(v120::InfoConstants));
 		return nullptr;
 	}
+	// Each species' balance row is copied over its creature row, as the game does once its tables are loaded
+	ApplyCreatureBalance(*infos);
 
 	return infos;
 }

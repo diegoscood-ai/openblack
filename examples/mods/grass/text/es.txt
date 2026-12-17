@@ -1,0 +1,17 @@
+# Los textos del mod de hierba en español
+name = Hierba
+description = Hierba en cada tierra donde las palabras de su suelo dicen que crece: la hierba verde de los prados,
+  los bosques y las selvas, la hierba alta, la hierba seca de la sabana y la hierba junto al agua dulce. Nada en el
+  desierto.
+setting.grass = Hierba
+setting.grass_amount = Hierba
+setting.grass_amount.off = Nada
+setting.grass_amount.sparse = Escasa
+setting.grass_amount.normal = Normal
+setting.grass_amount.lush = Abundante
+setting.grass_kinds = Cada hierba
+setting.grass_kinds.enabled = Visible
+setting.grass_kinds.amount = Cantidad
+setting.grass_kinds.amount.few = Poca
+setting.grass_kinds.amount.normal = Normal
+setting.grass_kinds.amount.many = Mucha

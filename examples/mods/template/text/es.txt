@@ -1,0 +1,5 @@
+# The mod's texts in Spanish, for a game whose Country.txt says es
+name = Plantilla
+description = Un mod para empezar: su manifiesto, sus ajustes, sus etapas de datos y de control, un módulo
+  en scripts/, una prueba, y sus textos en inglés y en español.
+setting.say_hello = Saludar cada dia

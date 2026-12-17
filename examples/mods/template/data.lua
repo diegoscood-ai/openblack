@@ -1,0 +1,3 @@
+-- The data stage: runs once at start, in load order, and only builds data (kinds, variants, meshes). The template has
+-- none: a content mod hands its data to the Serapeum Library here,
+-- `require("serapeum_library.kinds").listed(require("<mod>.kinds"))`

@@ -1,0 +1,6 @@
+-- The control stage: the herds placed over each land's first turns, once a land (serapeum_library.herds)
+local herds = require("serapeum_library.herds")
+herds.plan(require("animals.spec"))
+sdk.on.turn(function(turn)
+	herds.turn(turn)
+end)

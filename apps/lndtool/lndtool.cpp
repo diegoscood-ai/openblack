@@ -16,6 +16,9 @@
 #include <LNDFile.h>
 #include <cxxopts.hpp>
 
+#include "testland/PlantTestLand.h"
+#include "textures/ExportTextures.h"
+
 struct Arguments
 {
 	enum class Mode : uint8_t
@@ -28,12 +31,19 @@ struct Arguments
 		Extra,
 		Unaccounted,
 		Write,
+		TestLand,
+		Textures,
 	};
 	Mode mode;
 	struct Read
 	{
 		std::vector<std::filesystem::path> filenames;
 	} read;
+	struct Textures
+	{
+		std::vector<std::filesystem::path> lands;
+		std::filesystem::path out;
+	} textures;
 	struct Write
 	{
 		std::filesystem::path outFilename;
@@ -108,7 +118,7 @@ int PrintLowRes(openblack::lnd::LNDFile& lnd)
 		std::printf("texture #%u:\n", i++);
 		std::printf("full resolution texture texture: %u\n", texture.header.texture);
 		std::printf("material: %u\n", texture.header.material);
-		std::printf("unknown member: %u\n", texture.header.unknown);
+		std::printf("tile count: %u\n", texture.header.tileCount);
 		std::printf("index: %u\n", texture.header.index);
 		std::printf("texel data size: %u\n", texture.header.size);
 	}
@@ -145,13 +155,13 @@ int PrintBlocks(openblack::lnd::LNDFile& lnd)
 				}
 				ret += "coastLine";
 			}
-			if (properties.fullWater)
+			if (properties.unused6)
 			{
 				if (!ret.empty())
 				{
 					ret += "|";
 				}
-				ret += "fullWater";
+				ret += "unused6";
 			}
 			if (properties.split)
 			{
@@ -165,10 +175,10 @@ int PrintBlocks(openblack::lnd::LNDFile& lnd)
 		};
 		for (const auto& cell : block.cells)
 		{
-			std::printf("    %u: r %u, g %u, b %u, luminosity %u, altitude %u, saveColor %u, country %u properties %s "
+			std::printf("    %u: blue %u, green %u, red %u, luminosity %u, altitude %u, saveColor %u, country %u properties %s "
 			            "flags 0x%02X\n",
-			            j++, cell.r, cell.g, cell.b, cell.luminosity, cell.altitude, cell.saveColor, cell.properties.country,
-			            flagToStr(cell.properties).c_str(), cell.flags);
+			            j++, cell.blue, cell.green, cell.red, cell.luminosity, cell.altitude, cell.saveColor,
+			            cell.properties.country, flagToStr(cell.properties).c_str(), cell.flags);
 		}
 		std::printf("index: %u\n", block.index);
 		std::printf("mapX: %f\n", block.mapX);
@@ -213,8 +223,8 @@ int PrintBlocks(openblack::lnd::LNDFile& lnd)
 		std::printf("lowResTexture: %u\n", block.lowResTexture);
 		std::printf("fuLrs: %f\n", block.fuLrs);
 		std::printf("fvLrs: %f\n", block.fvLrs);
-		std::printf("iuLrs: %f\n", block.iuLrs);
-		std::printf("ivLrs: %f\n", block.ivLrs);
+		std::printf("iuLrs: %d\n", block.iuLrs);
+		std::printf("ivLrs: %d\n", block.ivLrs);
 		std::printf("smallTextUpdated: 0x%X\n", block.smallTextUpdated);
 	}
 	std::printf("\n");
@@ -402,7 +412,8 @@ int WriteFile(const Arguments::Write& args) noexcept
 
 		auto blockIter = blockMap.emplace(key, openblack::lnd::LNDBlock {});
 		auto& block = blockIter.first->second;
-		if (!blockIter.second)
+		// Clear a block only when it is new: a later point in the same block must not erase the earlier ones.
+		if (blockIter.second)
 		{
 			memset(&block, 0, sizeof(block));
 		}
@@ -487,7 +498,7 @@ int WriteFile(const Arguments::Write& args) noexcept
 	}
 
 	openblack::lnd::LNDCountry country = {};
-	country.type = 0;
+	country.unused = 0;
 	for (auto& m : country.materials)
 	{
 		m.indices[0] = 0;
@@ -497,16 +508,16 @@ int WriteFile(const Arguments::Write& args) noexcept
 	lnd.AddCountry(country);
 
 	openblack::lnd::LNDLowResolutionTexture lowRes = {};
-	lowRes.header.unknown = 16;
+	lowRes.header.tileCount = 16;
 	lowRes.texels.resize(65660, 0xFF);
 	lnd.AddLowResolutionTexture(lowRes);
 
 	openblack::lnd::LNDBlock block = {};
 	for (auto& c : block.cells)
 	{
-		c.r = 0xFF;
-		c.g = 0xFF;
-		c.b = 0xFF;
+		c.blue = 0xFF;
+		c.green = 0xFF;
+		c.red = 0xFF;
 		c.luminosity = 0xFF;
 		c.altitude = 0;
 		c.saveColor = 0;
@@ -551,7 +562,11 @@ bool parseOptions(int argc, char** argv, Arguments& args, int& returnCode) noexc
 	    ("h,help", "Display this help message.")                     //
 	    ("subcommand", "Subcommand.", cxxopts::value<std::string>()) //
 	    ;
-	options.positional_help("[read|write] [OPTION...]");
+	options.positional_help("[read|write|testland|textures] [OPTION...]");
+	options.add_options("textures")                                                                            //
+	    ("lands", "The lands whose textures to export.", cxxopts::value<std::vector<std::filesystem::path>>()) //
+	    ("out", "The folder the textures and catalog.tsv go to.", cxxopts::value<std::filesystem::path>())     //
+	    ;
 	options.add_options("read")                                                                                     //
 	    ("H,header", "Print Header Contents.", cxxopts::value<std::vector<std::filesystem::path>>())                //
 	    ("l,low-resolution-textures", "Print Low Resolution Texture Contents.",                                     //
@@ -573,7 +588,7 @@ bool parseOptions(int argc, char** argv, Arguments& args, int& returnCode) noexc
 	     cxxopts::value<std::vector<std::string>>())                                                //
 	    ;
 
-	options.parse_positional({"subcommand"});
+	options.parse_positional({"subcommand", "lands"});
 
 	auto result = options.parse(argc, argv);
 	if (result["help"].as<bool>())
@@ -677,6 +692,22 @@ bool parseOptions(int argc, char** argv, Arguments& args, int& returnCode) noexc
 		}
 	}
 
+	else if (result["subcommand"].as<std::string>() == "textures" && result["lands"].count() > 0 && result["out"].count() > 0)
+	{
+		// the lands' textures as PNGs under readable names and their catalog (textures/ExportTextures.h)
+		args.mode = Arguments::Mode::Textures;
+		args.textures.lands = result["lands"].as<std::vector<std::filesystem::path>>();
+		args.textures.out = result["out"].as<std::filesystem::path>();
+		return true;
+	}
+	else if (result["subcommand"].as<std::string>() == "testland" && result["output"].count() > 0)
+	{
+		// the plants' test land, made in code (testland/PlantTestLand.h)
+		args.mode = Arguments::Mode::TestLand;
+		args.write.outFilename = result["output"].as<std::filesystem::path>();
+		return true;
+	}
+
 	std::cerr << options.help() << '\n';
 	returnCode = EXIT_FAILURE;
 	return false;
@@ -694,6 +725,30 @@ int main(int argc, char* argv[]) noexcept
 	if (args.mode == Arguments::Mode::Write)
 	{
 		return WriteFile(args.write);
+	}
+	if (args.mode == Arguments::Mode::Textures)
+	{
+		std::string error;
+		std::string summary;
+		if (!openblack::lnd::export_textures::Export(args.textures.lands, args.textures.out, error, summary))
+		{
+			std::cerr << error << "\n";
+			return EXIT_FAILURE;
+		}
+		std::cout << summary << "\n";
+		return EXIT_SUCCESS;
+	}
+	if (args.mode == Arguments::Mode::TestLand)
+	{
+		openblack::lnd::LNDFile lnd;
+		openblack::lnd::plant_testland::Fill(lnd);
+		const auto result = lnd.Write(args.write.outFilename);
+		if (result != openblack::lnd::LNDResult::Success)
+		{
+			std::cerr << openblack::lnd::ResultToStr(result) << "\n";
+			return EXIT_FAILURE;
+		}
+		return EXIT_SUCCESS;
 	}
 
 	for (auto& filename : args.read.filenames)

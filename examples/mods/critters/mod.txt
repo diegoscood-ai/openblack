@@ -1,0 +1,12 @@
+# Critters over the land by their ground words (README.md)
+id: critters
+name: Critters
+description: Butterflies, bees, flies, moths, ants, grasshoppers, crabs and the fireflies' insects over the land,
+  each where its ground's words say it lives, moving by the base game's own fish and firefly steps. Drawing only.
+version: 2.0.0
+author: openblack
+api: 1
+requires: serapeum_library
+affects: look
+online: client
+license: GPL-3.0

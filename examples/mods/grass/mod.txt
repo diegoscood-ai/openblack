@@ -1,0 +1,12 @@
+# Grass over the lands by their ground words (README.md)
+id: grass
+name: Grass
+description: Grass over every land where its ground's words say it grows: the meadows', the forests' and the
+  jungles' green grass, tall grass, the savanna's dry grass and the grass by fresh water. None in the desert.
+version: 1.0.0
+author: openblack
+api: 1
+requires: serapeum_library
+affects: look
+online: client
+license: GPL-3.0

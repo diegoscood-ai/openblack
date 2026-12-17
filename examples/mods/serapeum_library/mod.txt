@@ -1,0 +1,13 @@
+# The Serapeum Library, the mods' main library: the libraries the content mods build on (serapeum_library.settings, serapeum_library.kinds, serapeum_library.land), the shaders
+# the mods draw with, and nature's own settings. A content mod requires it and is mostly data on top of it
+id: serapeum_library
+name: Serapeum Library
+description: What the mods build on: their settings pages, the plants and critters found from their files, the land's
+  questions, and the shaders the mods draw with. On its own it changes nothing.
+version: 1.0.0
+author: openblack
+api: 1
+library: yes
+affects: look
+# online: this machine's look only, needed by no other player (docs/wiki/sdk/online-roles.md)
+online: client

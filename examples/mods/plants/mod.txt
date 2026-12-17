@@ -1,0 +1,12 @@
+# The plants over the lands by their ground words, after the grass (README.md)
+id: plants
+name: Plants
+description: Flowers, bushes, the desert's dry bushes, cacti and dune plants over every land where its ground's words
+  say they grow. Drawing only.
+version: 1.0.0
+author: openblack
+api: 1
+requires: serapeum_library
+affects: look
+online: client
+license: GPL-3.0

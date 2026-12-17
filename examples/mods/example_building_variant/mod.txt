@@ -1,0 +1,9 @@
+# The SDK's example of a building variant: a Celtic hut of its own model, made whole once beside Land 1's first village
+id: example_building_variant
+name: Example: the long hut
+description: A long hut, a variant of the Celtic hut with its own model, made whole once beside Land 1's first
+  village.
+version: 1.0.0
+author: openblack
+api: 1
+affects: play

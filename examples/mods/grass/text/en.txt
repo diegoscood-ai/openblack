@@ -1,0 +1,10 @@
+# The grass mod's texts in English
+name = Grass
+description = Grass tufts over all the land round the camera, none on water, lit as the land is and swayed by the
+  wind. Its graphics cost grows with density times the draw distance squared, and not with size: measured on one PC,
+  about 2.4 ms at the defaults (50%, 250 m), 0.2 ms at 10% and 160 m, 9.7 ms at 100% and 410 m. Placement (meadows,
+  edges, ground types) comes later.
+setting.density = Density (%)
+setting.draw_distance = Draw distance (m)
+setting.size = Size (%)
+setting.patches = Patches (%)

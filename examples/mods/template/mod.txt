@@ -1,0 +1,12 @@
+# The template: a mod to start from (README.md)
+id: template
+name: Template
+description: A mod to start from: its manifest, its settings, its data and control stages, a module in scripts/, a
+  test, and its texts in English and Spanish.
+version: 2.0.0
+author: openblack
+api: 1
+requires: serapeum_library
+affects: look
+online: client
+license: GPL-3.0

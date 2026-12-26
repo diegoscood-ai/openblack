@@ -1,0 +1,20 @@
+# serapeum_library: los textos en español (docs/wiki/sdk/mods.md#translations-text)
+name = Biblioteca del Serapeo
+description = Sobre lo que se construyen los mods: sus páginas de ajustes, las preguntas sobre la tierra, las texturas de
+  las tierras encontradas por sus archivos y los sombreadores con los que dibujan. Por sí solo no cambia nada.
+setting.wind = Naturaleza: viento (%)
+setting.hand_bend = Naturaleza: la mano las dobla (%)
+assets.textures = Texturas
+assets.lands = El suelo de las tierras
+assets.meshes = Las texturas de los modelos (AllMeshes.g3d)
+assets.max_texture_size = Tamaño máximo de textura
+assets.tiling = Repetición
+assets.every_land = Todas las tierras
+assets.textures.short = Texturas del suelo
+assets.lands.short = Texturas del suelo
+assets.meshes.short = Texturas de los modelos
+assets.max_texture_size.short = Textura más grande
+assets.tiling.short = Repetición
+assets.every_land.short = Repetición (todas las tierras)
+assets.lands_strip = Las texturas de cada tierra
+assets.lands_strip.short = Cada tierra

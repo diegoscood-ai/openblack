@@ -1,0 +1,3 @@
+-- The data stage: runs once at start, in load order, and only builds data (kinds, variants, meshes). The template has
+-- none: a content mod sets the data tables here, as the grass mod sets its row (`data.grass.<name>.pictures = ...`,
+-- docs/wiki/sdk/grass.md)

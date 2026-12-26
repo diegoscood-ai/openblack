@@ -1,0 +1,4 @@
+# The terrain mod's texts in English
+name = Terrain
+description = The lands' ground textures as pictures: exported at the first start, drawn in place of the land's own
+  once edited, at their own size, tiled one to four times, and named with words that say each ground's biome.

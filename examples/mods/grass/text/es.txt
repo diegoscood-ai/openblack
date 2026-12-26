@@ -1,0 +1,10 @@
+# Los textos del mod de hierba en español
+name = Hierba
+description = Matas de hierba en toda la tierra alrededor de la cámara, nunca en el agua, iluminadas como la tierra
+  y mecidas por el viento. Su coste gráfico crece con la densidad por el cuadrado de la distancia de dibujo, no con el
+  tamaño: medido en un PC, unos 2,4 ms con los valores por defecto (50%, 250 m), 0,2 ms al 10% y 160 m, 9,7 ms al 100%
+  y 410 m. El reparto (prados, bordes, tipos de suelo) llegará más adelante.
+setting.density = Densidad (%)
+setting.draw_distance = Distancia de dibujo (m)
+setting.size = Tamaño (%)
+setting.patches = Manchas (%)

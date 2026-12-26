@@ -1,0 +1,12 @@
+# Grass tufts over the land round the camera (README.md)
+id: grass
+name: Grass
+description: Grass tufts over all the land round the camera, none on water, lit as the land is and swayed by the
+  wind. Placement (meadows, edges, ground types) comes later.
+version: 1.0.0
+author: openblack
+api: 1
+requires: serapeum_library
+affects: look
+online: client
+license: GPL-3.0

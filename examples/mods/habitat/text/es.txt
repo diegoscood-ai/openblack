@@ -1,0 +1,5 @@
+# Los textos del mod de hábitat en español
+name = Hábitat
+description = El mapa de hábitat de la tierra: lo lejos que está cada sitio de los edificios, los caminos, el agua dulce
+  y el mar, su arena, su fertilidad y su pendiente, y el hábitat pintado de una tierra (el .habitat de BW Land Studio).
+  La hierba, las flores y los arbustos crecen según él y lo necesitan: si está apagado, la hierba no se carga.

@@ -1,0 +1,10 @@
+# The animals: the original's own animals on every land where their biome is, and the user's boars, deer, bulls and sea
+# turtles, each a variant of one of the original's animals with the user's model, on its base's skeleton and clips
+id: animals
+name: Animals
+description: The game's own animals on every land that suits them, and boars, deer, bulls and sea turtles in herds.
+version: 3.0.0
+author: openblack
+api: 1
+requires: serapeum_library
+affects: play

@@ -1,0 +1,8 @@
+# The SDK's example of stage (a): its manifest, a table and nothing else
+id: example_building_upgrade
+name: Example: a building upgrade
+description: The first Celtic house drawn with a mod's own model (a replaced mesh: it affects play).
+version: 1.0.0
+author: openblack
+api: 1
+affects: play

@@ -1,0 +1,12 @@
+# Grass tufts over the land round the camera (README.md)
+id: grass
+name: Grass
+description: Grass tufts over all the land round the camera, none on water, lit as the land is and swayed by the
+  wind, placed by the habitat mod's map (meadows, banks, flowers, bushes); it needs that mod.
+version: 1.0.0
+author: openblack
+api: 1
+requires: serapeum_library, habitat
+affects: look
+online: client
+license: GPL-3.0

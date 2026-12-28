@@ -1,0 +1,5 @@
+# The mod's texts in English, the language every other falls back to. Every key: docs/wiki/sdk/mods.md#translations-text
+name = Template
+description = A mod to start from: its manifest, its settings, its data and control stages, a module in
+  scripts/, a test, and its texts in English and Spanish.
+setting.say_hello = Say hello each day

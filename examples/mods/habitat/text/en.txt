@@ -1,0 +1,5 @@
+# The habitat mod's texts in English
+name = Habitat
+description = The land's habitat map: how far each place is from buildings, paths, fresh water and the sea, its sand,
+  fertility and slope, and a land's painted habitat (BW Land Studio's .habitat). The grass, flowers and bushes grow by
+  it and need it: with it off, the grass does not load.

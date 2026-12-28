@@ -1,0 +1,5 @@
+# Los textos del mod de terreno en español
+name = Terreno
+description = Las texturas del suelo de las tierras como imágenes: se exportan al primer inicio, se dibujan en lugar
+  de las de la tierra una vez editadas, a su propio tamaño, repetidas de una a cuatro veces, y se nombran con palabras
+  que dicen el bioma de cada suelo.

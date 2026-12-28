@@ -1,0 +1,20 @@
+# serapeum_library: the texts in English (docs/wiki/sdk/mods.md#translations-text)
+name = Serapeum Library
+description = What the mods build on: their settings pages, the land's questions, the land textures found from their
+  files, and the shaders the mods draw with. On its own it changes nothing.
+setting.wind = Nature: wind (%)
+setting.hand_bend = Nature: hand bend (%)
+assets.textures = Textures
+assets.lands = The lands' ground
+assets.meshes = The meshes' textures (AllMeshes.g3d)
+assets.max_texture_size = Largest texture size
+assets.tiling = Tiling
+assets.every_land = Every land
+assets.textures.short = Ground textures
+assets.lands.short = Ground textures
+assets.meshes.short = Mesh textures
+assets.max_texture_size.short = Largest texture
+assets.tiling.short = Tiling
+assets.every_land.short = Tiling (every land)
+assets.lands_strip = Each land's textures
+assets.lands_strip.short = Each land

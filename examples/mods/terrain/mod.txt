@@ -1,0 +1,12 @@
+# The lands' ground textures, exported, edited, tiled and named with words (README.md)
+id: terrain
+name: Terrain
+description: The lands' ground textures as pictures: exported at the first start, drawn in place of the land's own
+  once edited, at their own size, tiled one to four times, and named with words that say each ground's biome.
+version: 1.0.0
+author: openblack
+api: 1
+requires: serapeum_library
+affects: look
+online: client
+license: GPL-3.0

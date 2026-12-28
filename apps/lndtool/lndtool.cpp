@@ -9,12 +9,20 @@
 
 #include <cstdlib>
 
+#include <array>
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <vector>
 
 #include <LNDFile.h>
 #include <cxxopts.hpp>
+
+#include "Graphics/GrassField.h"
+#include "ground/GroundDump.h"
+#include "plants/PlantsDump.h"
+#include "testland/PlantTestLand.h"
+#include "textures/ExportTextures.h"
 
 struct Arguments
 {
@@ -28,12 +36,36 @@ struct Arguments
 		Extra,
 		Unaccounted,
 		Write,
+		TestLand,
+		Textures,
+		Ground,
+		Plants,
+		Grass,
 	};
 	Mode mode;
 	struct Read
 	{
 		std::vector<std::filesystem::path> filenames;
 	} read;
+	struct Textures
+	{
+		std::vector<std::filesystem::path> lands;
+		std::filesystem::path out;
+	} textures;
+	struct Ground
+	{
+		std::filesystem::path land;
+		std::filesystem::path out;
+		openblack::lnd::ground_dump::Box box;
+	} ground;
+	openblack::lnd::plants_dump::Options plants;
+	struct Grass
+	{
+		std::filesystem::path out;
+		glm::vec2 min {0.0f};
+		glm::vec2 max {0.0f};
+		openblack::graphics::grass_field::Population population;
+	} grass;
 	struct Write
 	{
 		std::filesystem::path outFilename;
@@ -108,7 +140,7 @@ int PrintLowRes(openblack::lnd::LNDFile& lnd)
 		std::printf("texture #%u:\n", i++);
 		std::printf("full resolution texture texture: %u\n", texture.header.texture);
 		std::printf("material: %u\n", texture.header.material);
-		std::printf("unknown member: %u\n", texture.header.unknown);
+		std::printf("tile count: %u\n", texture.header.tileCount);
 		std::printf("index: %u\n", texture.header.index);
 		std::printf("texel data size: %u\n", texture.header.size);
 	}
@@ -145,13 +177,13 @@ int PrintBlocks(openblack::lnd::LNDFile& lnd)
 				}
 				ret += "coastLine";
 			}
-			if (properties.fullWater)
+			if (properties.unused6)
 			{
 				if (!ret.empty())
 				{
 					ret += "|";
 				}
-				ret += "fullWater";
+				ret += "unused6";
 			}
 			if (properties.split)
 			{
@@ -165,10 +197,10 @@ int PrintBlocks(openblack::lnd::LNDFile& lnd)
 		};
 		for (const auto& cell : block.cells)
 		{
-			std::printf("    %u: r %u, g %u, b %u, luminosity %u, altitude %u, saveColor %u, country %u properties %s "
+			std::printf("    %u: blue %u, green %u, red %u, luminosity %u, altitude %u, saveColor %u, country %u properties %s "
 			            "flags 0x%02X\n",
-			            j++, cell.r, cell.g, cell.b, cell.luminosity, cell.altitude, cell.saveColor, cell.properties.country,
-			            flagToStr(cell.properties).c_str(), cell.flags);
+			            j++, cell.blue, cell.green, cell.red, cell.luminosity, cell.altitude, cell.saveColor,
+			            cell.properties.country, flagToStr(cell.properties).c_str(), cell.flags);
 		}
 		std::printf("index: %u\n", block.index);
 		std::printf("mapX: %f\n", block.mapX);
@@ -213,8 +245,8 @@ int PrintBlocks(openblack::lnd::LNDFile& lnd)
 		std::printf("lowResTexture: %u\n", block.lowResTexture);
 		std::printf("fuLrs: %f\n", block.fuLrs);
 		std::printf("fvLrs: %f\n", block.fvLrs);
-		std::printf("iuLrs: %f\n", block.iuLrs);
-		std::printf("ivLrs: %f\n", block.ivLrs);
+		std::printf("iuLrs: %d\n", block.iuLrs);
+		std::printf("ivLrs: %d\n", block.ivLrs);
 		std::printf("smallTextUpdated: 0x%X\n", block.smallTextUpdated);
 	}
 	std::printf("\n");
@@ -402,7 +434,8 @@ int WriteFile(const Arguments::Write& args) noexcept
 
 		auto blockIter = blockMap.emplace(key, openblack::lnd::LNDBlock {});
 		auto& block = blockIter.first->second;
-		if (!blockIter.second)
+		// Clear a block only when it is new: a later point in the same block must not erase the earlier ones.
+		if (blockIter.second)
 		{
 			memset(&block, 0, sizeof(block));
 		}
@@ -487,7 +520,7 @@ int WriteFile(const Arguments::Write& args) noexcept
 	}
 
 	openblack::lnd::LNDCountry country = {};
-	country.type = 0;
+	country.unused = 0;
 	for (auto& m : country.materials)
 	{
 		m.indices[0] = 0;
@@ -497,16 +530,16 @@ int WriteFile(const Arguments::Write& args) noexcept
 	lnd.AddCountry(country);
 
 	openblack::lnd::LNDLowResolutionTexture lowRes = {};
-	lowRes.header.unknown = 16;
+	lowRes.header.tileCount = 16;
 	lowRes.texels.resize(65660, 0xFF);
 	lnd.AddLowResolutionTexture(lowRes);
 
 	openblack::lnd::LNDBlock block = {};
 	for (auto& c : block.cells)
 	{
-		c.r = 0xFF;
-		c.g = 0xFF;
-		c.b = 0xFF;
+		c.blue = 0xFF;
+		c.green = 0xFF;
+		c.red = 0xFF;
 		c.luminosity = 0xFF;
 		c.altitude = 0;
 		c.saveColor = 0;
@@ -551,7 +584,25 @@ bool parseOptions(int argc, char** argv, Arguments& args, int& returnCode) noexc
 	    ("h,help", "Display this help message.")                     //
 	    ("subcommand", "Subcommand.", cxxopts::value<std::string>()) //
 	    ;
-	options.positional_help("[read|write] [OPTION...]");
+	options.positional_help("[read|write|testland|textures|ground|plants|grass] [OPTION...]");
+	options.add_options("textures")                                                                            //
+	    ("lands", "The lands whose textures to export.", cxxopts::value<std::vector<std::filesystem::path>>()) //
+	    ("out", "The folder the textures and catalog.tsv go to.", cxxopts::value<std::filesystem::path>())     //
+	    ;
+	options.add_options("ground")                                                                           //
+	    ("box", "The box sampled: x0,z0,x1,z1 in metres.", cxxopts::value<std::vector<float>>())            //
+	    ("step", "The grid's step in metres.", cxxopts::value<float>()->default_value("1"))                 //
+	    ("warp", "The material read's warp, metres (0 to 2).", cxxopts::value<float>()->default_value("0")) //
+	    ;
+	options.add_options("plants")                                                                                //
+	    ("kind", "The kind placed, a JSON file (plants/PlantsDump.h).", cxxopts::value<std::filesystem::path>()) //
+	    ;
+	options.add_options("grass")                                                                                            //
+	    ("density", "The grass row's density, tufts per 100 square metres.", cxxopts::value<float>()->default_value("200")) //
+	    ("heights", "The grass row's height_min,height_max in centimetres.",
+	     cxxopts::value<std::vector<float>>()->default_value("45,85"))                                       //
+	    ("pictures", "How many pictures the grass row has.", cxxopts::value<uint32_t>()->default_value("3")) //
+	    ;
 	options.add_options("read")                                                                                     //
 	    ("H,header", "Print Header Contents.", cxxopts::value<std::vector<std::filesystem::path>>())                //
 	    ("l,low-resolution-textures", "Print Low Resolution Texture Contents.",                                     //
@@ -573,7 +624,7 @@ bool parseOptions(int argc, char** argv, Arguments& args, int& returnCode) noexc
 	     cxxopts::value<std::vector<std::string>>())                                                //
 	    ;
 
-	options.parse_positional({"subcommand"});
+	options.parse_positional({"subcommand", "lands"});
 
 	auto result = options.parse(argc, argv);
 	if (result["help"].as<bool>())
@@ -677,6 +728,74 @@ bool parseOptions(int argc, char** argv, Arguments& args, int& returnCode) noexc
 		}
 	}
 
+	else if (result["subcommand"].as<std::string>() == "textures" && result["lands"].count() > 0 && result["out"].count() > 0)
+	{
+		// the lands' textures as PNGs under readable names and their catalog (textures/ExportTextures.h)
+		args.mode = Arguments::Mode::Textures;
+		args.textures.lands = result["lands"].as<std::vector<std::filesystem::path>>();
+		args.textures.out = result["out"].as<std::filesystem::path>();
+		return true;
+	}
+	else if (result["subcommand"].as<std::string>() == "ground" && result["lands"].count() == 1 && result["out"].count() > 0 &&
+	         result["box"].count() > 0 && result["box"].as<std::vector<float>>().size() == 4)
+	{
+		// the land's ground on a grid, as the mods' nature reads it (ground/GroundDump.h)
+		const auto box = result["box"].as<std::vector<float>>();
+		args.mode = Arguments::Mode::Ground;
+		args.ground.land = result["lands"].as<std::vector<std::filesystem::path>>().front();
+		args.ground.out = result["out"].as<std::filesystem::path>();
+		args.ground.box = {.min = {box[0], box[1]},
+		                   .max = {box[2], box[3]},
+		                   .step = result["step"].as<float>(),
+		                   .warp = result["warp"].as<float>()};
+		return true;
+	}
+	else if (result["subcommand"].as<std::string>() == "plants" && result["lands"].count() == 1 && result["out"].count() > 0 &&
+	         result["kind"].count() > 0 && result["box"].count() > 0 && result["box"].as<std::vector<float>>().size() == 4)
+	{
+		// where a kind of the mods' nature grows on the land, block by block (plants/PlantsDump.h)
+		const auto box = result["box"].as<std::vector<float>>();
+		args.mode = Arguments::Mode::Plants;
+		args.plants = {.land = result["lands"].as<std::vector<std::filesystem::path>>().front(),
+		               .kind = result["kind"].as<std::filesystem::path>(),
+		               .out = result["out"].as<std::filesystem::path>(),
+		               .min = {box[0], box[1]},
+		               .max = {box[2], box[3]}};
+		return true;
+	}
+	else if (result["subcommand"].as<std::string>() == "grass" && result["out"].count() > 0 && result["box"].count() > 0 &&
+	         result["box"].as<std::vector<float>>().size() == 4 && result["heights"].as<std::vector<float>>().size() == 2)
+	{
+		// the mods' grass's field in a box, every tuft as the grass pass makes it before the draw distance
+		// (Graphics/GrassField.h): x, z and its height, for the field's statistics; no land read
+		const auto box = result["box"].as<std::vector<float>>();
+		const auto heights = result["heights"].as<std::vector<float>>();
+		args.mode = Arguments::Mode::Grass;
+		// the patches at the grass mod's default, as the game draws them
+		const auto patches = openblack::graphics::grass_field::PatchesOf(openblack::graphics::grass_field::k_DefaultPatches);
+		args.grass = {
+		    .out = result["out"].as<std::filesystem::path>(),
+		    .min = {box[0], box[1]},
+		    .max = {box[2], box[3]},
+		    .population = {.leastHeight = heights[0] / 100.0f,
+		                   .mostHeight = heights[1] / 100.0f,
+		                   .spacing = openblack::graphics::grass_field::FieldSpacingOf(result["density"].as<float>() / 100.0f),
+		                   .pictures = result["pictures"].as<uint32_t>(),
+		                   .clumping = patches.clumping,
+		                   .pull = patches.pull,
+		                   .leastPatchSize = patches.leastSize,
+		                   .patchSizeScale =
+		                       openblack::graphics::grass_field::PatchSizeScale(patches.clumping, patches.leastSize)}};
+		return true;
+	}
+	else if (result["subcommand"].as<std::string>() == "testland" && result["output"].count() > 0)
+	{
+		// the plants' test land, made in code (testland/PlantTestLand.h)
+		args.mode = Arguments::Mode::TestLand;
+		args.write.outFilename = result["output"].as<std::filesystem::path>();
+		return true;
+	}
+
 	std::cerr << options.help() << '\n';
 	returnCode = EXIT_FAILURE;
 	return false;
@@ -694,6 +813,88 @@ int main(int argc, char* argv[]) noexcept
 	if (args.mode == Arguments::Mode::Write)
 	{
 		return WriteFile(args.write);
+	}
+	if (args.mode == Arguments::Mode::Textures)
+	{
+		std::string error;
+		std::string summary;
+		if (!openblack::lnd::export_textures::Export(args.textures.lands, args.textures.out, error, summary))
+		{
+			std::cerr << error << "\n";
+			return EXIT_FAILURE;
+		}
+		std::cout << summary << "\n";
+		return EXIT_SUCCESS;
+	}
+	if (args.mode == Arguments::Mode::Ground)
+	{
+		std::string error;
+		size_t rows = 0;
+		if (!openblack::lnd::ground_dump::Dump(args.ground.land, args.ground.out, args.ground.box, error, rows))
+		{
+			std::cerr << error << "\n";
+			return EXIT_FAILURE;
+		}
+		std::cout << rows << " samples written to " << args.ground.out.generic_string() << "\n";
+		return EXIT_SUCCESS;
+	}
+	if (args.mode == Arguments::Mode::Grass)
+	{
+		namespace field = openblack::graphics::grass_field;
+		std::ofstream out(args.grass.out, std::ios::binary);
+		if (!out)
+		{
+			std::cerr << "cannot write " << args.grass.out.generic_string() << "\n";
+			return EXIT_FAILURE;
+		}
+		const auto& population = args.grass.population;
+		const auto first = field::SquareOf(args.grass.min, population.spacing);
+		const auto last = field::SquareOf(args.grass.max, population.spacing);
+		size_t written = 0;
+		out << "x\tz\tscale\tturn\tlean\tpicture\tpick\tpatch\n";
+		for (int32_t z = first.y; z <= last.y; ++z)
+		{
+			for (int32_t x = first.x; x <= last.x; ++x)
+			{
+				const auto tuft = field::TuftOf({x, z}, population);
+				if (!tuft.kept || tuft.place.x < args.grass.min.x || tuft.place.y < args.grass.min.y ||
+				    tuft.place.x >= args.grass.max.x || tuft.place.y >= args.grass.max.y)
+				{
+					continue;
+				}
+				out << tuft.place.x << '\t' << tuft.place.y << '\t' << tuft.height << '\t' << tuft.turn << '\t' << tuft.lean
+				    << '\t' << tuft.picture << '\t' << tuft.pick << '\t' << tuft.patch << '\n';
+				++written;
+			}
+		}
+		std::cout << written << " tufts written to " << args.grass.out.generic_string() << "\n";
+		return EXIT_SUCCESS;
+	}
+	if (args.mode == Arguments::Mode::Plants)
+	{
+		std::string error;
+		size_t candidates = 0;
+		size_t kept = 0;
+		if (!openblack::lnd::plants_dump::Dump(args.plants, error, candidates, kept))
+		{
+			std::cerr << error << "\n";
+			return EXIT_FAILURE;
+		}
+		std::cout << kept << " of " << candidates << " candidates kept, written to " << args.plants.out.generic_string()
+		          << "\n";
+		return EXIT_SUCCESS;
+	}
+	if (args.mode == Arguments::Mode::TestLand)
+	{
+		openblack::lnd::LNDFile lnd;
+		openblack::lnd::plant_testland::Fill(lnd);
+		const auto result = lnd.Write(args.write.outFilename);
+		if (result != openblack::lnd::LNDResult::Success)
+		{
+			std::cerr << openblack::lnd::ResultToStr(result) << "\n";
+			return EXIT_FAILURE;
+		}
+		return EXIT_SUCCESS;
 	}
 
 	for (auto& filename : args.read.filenames)

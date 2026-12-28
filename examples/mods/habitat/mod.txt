@@ -1,0 +1,13 @@
+# The land's habitat for the mods that place things (README.md)
+id: habitat
+name: Habitat
+description: The land's habitat map: how far each place is from buildings, paths, fresh water and the sea, its sand,
+  fertility and slope, and a land's painted habitat. The grass, flowers and bushes grow by it and need it: with it
+  off, the grass does not load.
+version: 1.0.0
+author: openblack
+api: 1
+requires: serapeum_library
+affects: look
+online: client
+license: GPL-3.0
